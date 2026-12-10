@@ -835,8 +835,25 @@ export default {
     cursor: row-resize;
   }
 
+  /* на телефоне окно задачи не сжимает строки кода, а прокручивается */
+  .game__panel--task {
+    overflow-y: auto;
+  }
+
+  .game__panel--task > * {
+    flex: none;
+  }
+
+  .game__panel--task .code-display {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+
   .game__log {
-    min-height: calc(var(--px) * 140);
+    flex: none;
+    min-height: 0;
+    overflow: visible;
   }
 }
 </style>

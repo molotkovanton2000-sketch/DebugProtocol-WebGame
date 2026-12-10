@@ -255,28 +255,7 @@ export default {
   }
 
   .answer-input__field,
-  .answer-input__note {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  right: calc(var(--px) * 10);
-  margin: 0;
-  padding: calc(var(--px) * 12) calc(var(--px) * 18) calc(var(--px) * 6);
-  padding-left: calc(max(30px, calc(var(--px) * 64)) + max(2px, calc(var(--px) * 4)) + calc(var(--px) * 18));
-  background: #000;
-  font-size: max(var(--fs-min-sm), calc(var(--px) * 17));
-  line-height: 1.7;
-  color: #5d5775;
-  text-transform: lowercase;
-  pointer-events: none;
-}
-
-.answer-input__note-caret {
-  animation: blink 1.1s steps(1) infinite;
-}
-
-.answer-input__field::placeholder {
+  .answer-input__field::placeholder {
     font-size: 16px;
   }
 }
