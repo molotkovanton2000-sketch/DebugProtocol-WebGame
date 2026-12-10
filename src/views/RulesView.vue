@@ -1,5 +1,5 @@
 <template>
-  <MenuScreen lightning="corners" back :offset="90">
+  <MenuScreen lightning="corners" back>
     <section class="rules" aria-labelledby="rules-title">
       <h1 id="rules-title" class="rules__title">туториал</h1>
       <ol class="rules__list">
@@ -33,9 +33,10 @@ export default {
     const rules = [
       'вирус деформировал твой код. справа — задача с ошибкой.',
       'найди ошибку и введи исправленный код слева. пиши на javascript.',
-      'верный ответ ранит вирус. ошибка — вирус ближе к захвату компа.',
-      'ошибки кончились — система заражена. обнули hp вируса — победа.',
-      'победа над вирусом чинит одну маску в меню — по одной на сложность.',
+      'верный ответ ранит вирус и даёт время. ошибка — отнимает время.',
+      'сколько ошибок осталось, вирус скажет сам. кончились ошибки или время — система заражена.',
+      'на 30% hp вирус переходит во вторую фазу и бьёт сильнее.',
+      'победа чинит маску в меню и открывает следующую сложность.',
       'кнопка «!» даёт подсказку. перегородку между окнами можно двигать мышью.',
     ]
     return { rules, playLink }
@@ -45,14 +46,16 @@ export default {
 
 <style>
 .rules {
-  width: calc(var(--px) * 820);
+  width: min(100%, calc(var(--px) * 860));
+  max-height: 100%;
+  overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 34);
+  gap: calc(var(--px) * 26);
 }
 
 .rules__title {
-  font-size: calc(var(--px) * 58);
+  font-size: max(18px, calc(var(--px) * 46));
   font-weight: 400;
   text-transform: uppercase;
 }
@@ -60,9 +63,9 @@ export default {
 .rules__list {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--px) * 18);
-  font-size: calc(var(--px) * 19);
-  line-height: 1.75;
+  gap: calc(var(--px) * 12);
+  font-size: max(var(--fs-min-sm), calc(var(--px) * 17));
+  line-height: 1.65;
 }
 
 .rules__item {
@@ -81,11 +84,11 @@ export default {
 
 @media (orientation: portrait) {
   .rules {
-    width: calc(var(--px) * 940);
+    width: 100%;
   }
 
   .rules__list {
-    font-size: calc(var(--px) * 30);
+    font-size: max(var(--fs-min-sm), calc(var(--px) * 30));
   }
 }
 </style>

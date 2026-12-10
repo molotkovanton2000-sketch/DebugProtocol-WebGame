@@ -1,11 +1,15 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
-/** Конфиг сложностей: подпись, звёзды и вариант молний в меню. */
+/**
+ * Конфиг сложностей: подпись, уровень (1–3 — столько масок горит),
+ * вариант молний в меню, время на бой и сколько секунд даёт/отнимает ответ.
+ * requires — какую сложность нужно пройти, чтобы открыть эту.
+ */
 export const DIFFICULTIES = {
-  easy: { id: 'easy', label: 'легкая', stars: 1, lightning: 'corners' },
-  medium: { id: 'medium', label: 'средняя', stars: 2, lightning: 'medium' },
-  hard: { id: 'hard', label: 'сложная', stars: 3, lightning: 'hard' },
+  easy: { id: 'easy', label: 'легкая', stars: 1, lightning: 'corners', time: 150, timeBonus: 10, timePenalty: 10, requires: null },
+  medium: { id: 'medium', label: 'средняя', stars: 2, lightning: 'medium', time: 210, timeBonus: 10, timePenalty: 15, requires: 'easy' },
+  hard: { id: 'hard', label: 'сложная', stars: 3, lightning: 'hard', time: 360, timeBonus: 15, timePenalty: 20, requires: 'medium' },
 }
 
 /** Порядок сложностей = порядок масок в главном меню (слева направо). */
@@ -44,8 +48,14 @@ export const useSettingsStore = defineStore('settings', () => {
 
   const difficultyConfig = computed(() => (difficulty.value ? DIFFICULTIES[difficulty.value] : null))
 
+  /** Открыта ли сложность: лёгкая — всегда, следующая — после победы над предыдущей. */
+  function isUnlocked(id) {
+    const d = DIFFICULTIES[id]
+    return !!d && (!d.requires || !!cleared.value[d.requires])
+  }
+
   function setDifficulty(id) {
-    if (DIFFICULTIES[id]) difficulty.value = id
+    if (isUnlocked(id)) difficulty.value = id
   }
 
   function setResult(result) {
@@ -73,6 +83,7 @@ export const useSettingsStore = defineStore('settings', () => {
     lastResult,
     cleared,
     pendingRestore,
+    isUnlocked,
     setDifficulty,
     setResult,
     markCleared,
