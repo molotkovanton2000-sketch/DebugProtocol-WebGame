@@ -31,7 +31,7 @@ const RESTORE_MS = 2050 // 12 кадров по 170 мс
  *  - или count + broken — сколько масок и сколько из них сломано справа налево (HUD).
  *  - restoreIndex >= 0 — маска с этим индексом сначала показывается сломанной,
  *    затем проигрывается анимация «маска соединяется».
- * size: lg (меню) | sm (HUD в игре)
+ * size: lg (меню) | md («О нас») | sm (HUD в игре)
  */
 export default {
   name: 'MaskRow',
@@ -133,6 +133,14 @@ export default {
 
 .mask-row__item--broken .mask-row__img {
   filter: drop-shadow(0 0 calc(var(--px) * 8) var(--color-neon-glow));
+}
+
+.mask-row--md {
+  gap: calc(var(--px) * 30);
+}
+
+.mask-row--md .mask-row__img {
+  width: max(36px, calc(var(--px) * 120));
 }
 
 .mask-row--sm {

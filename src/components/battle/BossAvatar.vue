@@ -306,14 +306,16 @@ export default {
   transition: opacity 600ms steps(6), translate 600ms steps(6);
 }
 
+/* Текстура — рука с большим пальцем слева; слева на экране её отражаем,
+   чтобы большие пальцы обеих рук смотрели к вирусу */
 .boss-avatar__hand--left {
   left: calc(var(--k) * -38);
+  transform: scaleX(-1);
+  animation-name: float-mirrored;
 }
 
 .boss-avatar__hand--right {
   left: calc(var(--k) * 76);
-  transform: scaleX(-1);
-  animation-name: float-mirrored;
   animation-delay: -2.1s;
 }
 
@@ -345,12 +347,13 @@ export default {
   animation: hand-strike-right 650ms steps(6, end) 1;
 }
 
+/* обе руки бьют вниз и к центру */
 @keyframes hand-strike-left {
-  50% { transform: translate(calc(var(--px) * 60), calc(var(--px) * 130)) rotate(-10deg); }
+  50% { transform: scaleX(-1) translate(calc(var(--px) * -60), calc(var(--px) * 130)) rotate(10deg); }
 }
 
 @keyframes hand-strike-right {
-  50% { transform: scaleX(-1) translate(calc(var(--px) * 60), calc(var(--px) * 130)) rotate(-10deg); }
+  50% { transform: translate(calc(var(--px) * -60), calc(var(--px) * 130)) rotate(10deg); }
 }
 
 .boss-avatar--defeated {
