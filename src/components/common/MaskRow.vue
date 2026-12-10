@@ -19,10 +19,11 @@
 <script>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { freshGif, preloadGif, releaseGif } from '../../utils/freshGif'
+import { useSound } from '../../composables/useSound'
 
 const RESTORE_GIF = '/images/anim/mask-restore.gif'
 
-const RESTORE_MS = 1400 // 12 кадров по 120 мс
+const RESTORE_MS = 2050 // 12 кадров по 170 мс
 
 /**
  * Ряд масок.
@@ -45,6 +46,7 @@ export default {
   setup(props) {
     const phase = ref('idle') // idle | wait | play
     const playSrc = ref('')
+    const sound = useSound()
     let waitTimer = null
     let playTimer = null
 
@@ -68,6 +70,7 @@ export default {
           releaseGif(playSrc.value)
           playSrc.value = src
           phase.value = 'play'
+          sound.play('mask-restore')
           playTimer = setTimeout(() => (phase.value = 'idle'), RESTORE_MS)
         }, props.restoreDelay)
       },
@@ -116,20 +119,20 @@ export default {
 }
 
 .mask-row__item {
-  animation: float 3.2s ease-in-out infinite;
+  animation: float 4.4s ease-in-out infinite;
 }
 
 .mask-row__img {
-  width: calc(var(--px) * 190);
+  width: max(44px, calc(var(--px) * 190));
   height: auto;
 }
 
 .mask-row__item--broken {
-  animation-duration: 4.4s;
+  animation-duration: 6s;
 }
 
 .mask-row__item--broken .mask-row__img {
-  filter: drop-shadow(0 0 calc(var(--px) * 8) rgba(161, 0, 255, 0.45));
+  filter: drop-shadow(0 0 calc(var(--px) * 8) var(--color-neon-glow));
 }
 
 .mask-row--sm {
@@ -137,7 +140,7 @@ export default {
 }
 
 .mask-row--sm .mask-row__img {
-  width: calc(var(--px) * 56);
+  width: max(26px, calc(var(--px) * 74));
 }
 
 .mask-row--sm .mask-row__item {

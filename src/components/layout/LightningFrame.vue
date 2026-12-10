@@ -97,7 +97,7 @@ export default {
   position: absolute;
   height: auto;
   transform-origin: center;
-  animation: flicker 4s steps(1, end) infinite;
+  animation: flicker 5.6s steps(1, end) infinite;
   /* текстура квадратная и ветки обрезаны её краями — гасим края,
      чтобы посреди экрана не было видно ровных срезов */
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
@@ -105,7 +105,7 @@ export default {
 }
 
 .lightning-frame--hard .lightning-frame__bolt {
-  animation-duration: 2.3s;
-  filter: drop-shadow(0 0 calc(var(--px) * 6) rgba(161, 0, 255, 0.5));
+  animation-duration: 3.2s;
+  filter: drop-shadow(0 0 calc(var(--px) * 6) var(--color-neon-glow));
 }
 </style>

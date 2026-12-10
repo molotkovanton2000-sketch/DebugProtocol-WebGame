@@ -38,14 +38,12 @@ export default {
   min-height: 0;
   overflow: auto;
   padding: calc(var(--px) * 18) 0;
-  border-top: calc(var(--px) * 4) dashed rgba(161, 0, 255, 0.5);
-  border-bottom: calc(var(--px) * 4) dashed rgba(161, 0, 255, 0.5);
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-neon) transparent;
+  border-top: calc(var(--px) * 4) dashed var(--color-violet);
+  border-bottom: calc(var(--px) * 4) dashed var(--color-violet);
 }
 
 .code-display__lines {
-  font-size: calc(var(--px) * 20);
+  font-size: max(var(--fs-min-md), calc(var(--px) * 20));
   line-height: 2;
 }
 
@@ -59,6 +57,7 @@ export default {
 
 .code-display__num {
   flex: none;
+  min-width: 2ch;
   width: calc(var(--px) * 40);
   text-align: right;
   color: var(--color-violet);
@@ -67,15 +66,15 @@ export default {
 
 .code-display__code {
   font-family: inherit;
-  color: #e9e3ff;
+  color: var(--color-text);
 }
 
 .code-display__line--marked {
-  background: rgba(161, 0, 255, 0.28);
-  box-shadow: inset calc(var(--px) * 6) 0 0 var(--color-neon);
+  background: rgba(118, 66, 138, 0.35);
+  box-shadow: inset max(2px, calc(var(--px) * 6)) 0 0 var(--color-neon-bright);
 }
 
 .code-display--shake {
-  animation: shake 380ms steps(6, end) 1;
+  animation: shake 520ms steps(6, end) 1;
 }
 </style>

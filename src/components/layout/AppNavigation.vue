@@ -2,7 +2,7 @@
   <nav class="app-navigation" :aria-label="ariaLabel">
     <ul
       class="app-navigation__list"
-      :style="{ gap: `calc(var(--px) * ${gap})`, fontSize: `calc(var(--px) * ${fontSize})` }"
+      :style="{ gap: `calc(var(--px) * ${gap})`, fontSize: `max(var(--fs-min-md) * 1.6, calc(var(--px) * ${fontSize}))` }"
       @mouseleave="onListLeave"
     >
       <li
@@ -20,13 +20,17 @@
           :to="item.to"
           :href="item.href"
           :active="i === activeIndex"
-          :style="{ fontSize: `calc(var(--px) * ${fontSize})` }"
+          :class="{ 'app-button--locked': item.locked }"
+          :aria-disabled="item.locked ? 'true' : null"
+          :style="{ fontSize: `max(var(--fs-min-md) * 1.6, calc(var(--px) * ${fontSize}))` }"
           @click="select(item, i)"
         >
           {{ item.label }}
         </AppButton>
         <!-- стрелка — обычный элемент: есть только у активного пункта, поэтому не «залипает» -->
         <span v-if="i === activeIndex" class="app-navigation__arrow" aria-hidden="true">&gt;</span>
+        <!-- закрытый пункт: подпись, что нужно пройти раньше -->
+        <span v-if="item.locked && item.note && i === activeIndex" class="app-navigation__note">{{ item.note }}</span>
       </li>
     </ul>
   </nav>
@@ -35,10 +39,12 @@
 <script>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '../common/AppButton.vue'
+import { useSound } from '../../composables/useSound'
 
 /**
  * Вертикальное меню. Управление мышью и клавиатурой (↑ ↓ Enter).
- * items: [{ label, to?, href?, id? }]
+ * items: [{ label, to?, href?, id?, locked?, note? }]
+ *   locked — пункт закрыт: показывается тусклым, по клику звучит «нельзя» и появляется note.
  * События: select(item), hover(item, index), leave() — когда курсор/фокус ушли с пункта
  */
 export default {
@@ -55,7 +61,10 @@ export default {
     const activeIndex = ref(-1)
     const buttons = []
 
+    const sound = useSound()
+
     const onHover = (i) => {
+      if (activeIndex.value !== i) sound.play('ui-hover')
       activeIndex.value = i
       emit('hover', props.items[i], i)
     }
@@ -80,6 +89,11 @@ export default {
 
     const select = (item, i) => {
       activeIndex.value = i
+      if (item.locked) {
+        sound.play('ui-locked')
+        return
+      }
+      sound.play('ui-select')
       emit('select', item, i)
     }
 
@@ -133,6 +147,29 @@ export default {
   line-height: 1;
   color: var(--color-violet-light);
   pointer-events: none;
-  animation: blink 0.9s steps(1) infinite;
+  animation: blink 1.2s steps(1) infinite;
+}
+
+.app-navigation__note {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: calc(var(--px) * 24);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: max(var(--fs-min-xs), calc(var(--px) * 18));
+  line-height: 1.4;
+  color: var(--color-violet-light);
+  pointer-events: none;
+  animation: fade-in 200ms steps(3) 1;
+}
+
+@media (orientation: portrait) {
+  .app-navigation__note {
+    left: 50%;
+    top: 100%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
 }
 </style>

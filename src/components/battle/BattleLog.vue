@@ -24,15 +24,13 @@ export default {
   display: flex;
   flex-direction: column;
   gap: calc(var(--px) * 8);
-  font-size: calc(var(--px) * 15);
+  font-size: max(var(--fs-min-xs), calc(var(--px) * 15));
   line-height: 1.6;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-neon) transparent;
 }
 
 .battle-log__entry {
   color: var(--color-text-muted);
-  animation: fade-in 200ms steps(3) 1;
+  animation: fade-in 300ms steps(3) 1;
 }
 
 .battle-log__entry--success {
@@ -44,7 +42,7 @@ export default {
 }
 
 .battle-log__entry:first-child {
-  color: #fff;
+  color: var(--color-text);
 }
 
 .battle-log__entry--success:first-child {

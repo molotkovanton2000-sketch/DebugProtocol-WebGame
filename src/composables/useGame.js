@@ -4,6 +4,8 @@ import { useValidation } from './useValidation'
 
 const PLAYER_MAX_HP = 100
 const MASKS = 3
+/** Вторая фаза начинается, когда у вируса остаётся 30% HP */
+const PHASE_2_AT = 0.3
 
 /** «1 ошибка», «2 ошибки», «5 ошибок» */
 const plural = (n, one, few, many) => {
@@ -20,7 +22,11 @@ const pick = (arr) => (Array.isArray(arr) && arr.length ? arr[Math.floor(Math.ra
  * Основной игровой цикл: босс, HP игрока, текущее задание, лог боя.
  * Базовая версия для вёрстки — тимлид может расширять.
  */
-export function useGame(difficulty = 'easy') {
+/**
+ * timer: { time, bonus, penalty } — секунды на бой и сколько даёт/отнимает ответ.
+ * Время кончилось — поражение (reason: 'time').
+ */
+export function useGame(difficulty = 'easy', timer = { time: 180, bonus: 10, penalty: 10 }) {
   const { getLevel } = useLevels()
   const { isCorrect } = useValidation()
 
@@ -45,6 +51,37 @@ export function useGame(difficulty = 'easy') {
   const log = ref([])
   const hintShown = ref(false)
   const stats = reactive({ correct: 0, mistakes: 0, hints: 0, startedAt: Date.now() })
+  const loseReason = ref(null) // hp | time
+
+  // ---------- Таймер боя ----------
+  const timeLeft = ref(timer.time)
+  const paused = ref(false) // на время сцены перехода во 2 фазу
+  const timeDelta = ref(null) // последнее изменение времени: { id, value }
+  let ticker = null
+
+  const changeTime = (value) => {
+    timeLeft.value = Math.max(0, timeLeft.value + value)
+    timeDelta.value = { id: Date.now() + Math.random(), value }
+  }
+
+  const tick = () => {
+    if (status.value !== 'playing' || paused.value) return
+    timeLeft.value = Math.max(0, timeLeft.value - 1)
+    if (timeLeft.value <= 0) {
+      addLog('error', '- время вышло')
+      finish('lost', 'time')
+    }
+  }
+
+  const startTimer = () => {
+    clearInterval(ticker)
+    ticker = setInterval(tick, 1000)
+  }
+
+  const stop = () => {
+    clearInterval(ticker)
+    clearTimeout(moodTimer)
+  }
 
   const phase = computed(() => phases[boss.phaseIndex] || phases[0] || {})
   const currentTask = computed(() => tasks[taskIndex.value] || null)
@@ -72,14 +109,17 @@ export function useGame(difficulty = 'easy') {
     }, ms)
   }
 
-  const finish = (result) => {
+  const finish = (result, reason = 'hp') => {
+    if (status.value !== 'playing') return
     status.value = result
+    if (result === 'lost') loseReason.value = reason
+    clearInterval(ticker)
     boss.mood = result === 'won' ? 'defeated' : 'attack'
     say(result === 'won' ? 'onDefeat' : 'onPlayerDefeat')
   }
 
   const submit = (answer) => {
-    if (status.value !== 'playing' || !currentTask.value) return null
+    if (status.value !== 'playing' || paused.value || !currentTask.value) return null
     const task = currentTask.value
 
     if (isCorrect(answer, task)) {
@@ -87,7 +127,8 @@ export function useGame(difficulty = 'easy') {
       const damage = isLastTask ? boss.hp : phase.value.damageToBoss ?? 20
       boss.hp = Math.max(0, boss.hp - damage)
       stats.correct++
-      addLog('success', `+ верно! урон вирусу: ${damage}`)
+      changeTime(timer.bonus)
+      addLog('success', `+ верно! урон вирусу: ${damage}, +${timer.bonus} с`)
       if (task.explanation) addLog('info', task.explanation)
       setMood('hurt')
 
@@ -96,9 +137,9 @@ export function useGame(difficulty = 'easy') {
         return { correct: true, finished: true }
       }
 
-      // Переход во вторую фазу
-      const threshold = phases[0]?.phaseThreshold
-      if (boss.phaseIndex === 0 && threshold != null && boss.hp <= threshold && phases[1]) {
+      // Переход во вторую фазу: у вируса осталось 30% HP
+      const threshold = boss.maxHp * PHASE_2_AT
+      if (boss.phaseIndex === 0 && boss.hp <= threshold && phases[1]) {
         say('onPhaseChange')
         boss.phaseIndex = 1
         addLog('error', '! вирус перешёл во вторую фазу')
@@ -114,7 +155,8 @@ export function useGame(difficulty = 'easy') {
     const damage = phase.value.damageToPlayer ?? 10
     player.hp = Math.max(0, player.hp - damage)
     stats.mistakes++
-    addLog('error', `- ошибка. вирус бьёт на ${damage}`)
+    changeTime(-timer.penalty)
+    addLog('error', `- ошибка. вирус бьёт на ${damage}, -${timer.penalty} с`)
     setMood('attack', 500)
 
     if (player.hp > 0) {
@@ -130,8 +172,8 @@ export function useGame(difficulty = 'easy') {
             ])
     }
 
-    if (player.hp <= 0) {
-      finish('lost')
+    if (player.hp <= 0 || timeLeft.value <= 0) {
+      finish('lost', player.hp <= 0 ? 'hp' : 'time')
       return { correct: false, finished: true }
     }
     return { correct: false, finished: false }
@@ -145,6 +187,7 @@ export function useGame(difficulty = 'easy') {
   }
 
   // Старт боя
+  startTimer()
   say('start')
   addLog('info', `вирус «${level.name}» атакует систему`)
 
@@ -164,6 +207,11 @@ export function useGame(difficulty = 'easy') {
     log,
     hintShown,
     stats,
+    loseReason,
+    timeLeft,
+    timeDelta,
+    paused,
+    stop,
     submit,
     showHint,
   }
