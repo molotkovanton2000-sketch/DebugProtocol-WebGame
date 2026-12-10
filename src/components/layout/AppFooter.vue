@@ -16,14 +16,10 @@ export default {
 
 <style>
 .app-footer {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--px) * 22);
+  padding: 0 calc(var(--px) * 20);
   text-align: center;
-  font-size: calc(var(--px) * 16);
+  font-size: max(var(--fs-min-xs), calc(var(--px) * 16));
+  line-height: 1.6;
   color: var(--color-text-muted);
-  pointer-events: none;
 }
 </style>

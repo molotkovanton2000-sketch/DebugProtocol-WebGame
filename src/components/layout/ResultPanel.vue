@@ -37,14 +37,14 @@ export default {
 
 <style>
 .result-panel {
-  width: calc(var(--px) * 820);
+  width: min(100%, calc(var(--px) * 820));
   display: flex;
   flex-direction: column;
   gap: calc(var(--px) * 40);
 }
 
 .result-panel__title {
-  font-size: calc(var(--px) * 56);
+  font-size: max(20px, calc(var(--px) * 56));
   font-weight: 400;
   line-height: 1.3;
   text-transform: uppercase;
@@ -63,13 +63,13 @@ export default {
   display: flex;
   flex-direction: column;
   gap: calc(var(--px) * 16);
-  font-size: calc(var(--px) * 24);
+  font-size: max(var(--fs-min-sm), calc(var(--px) * 24));
 }
 
 .result-panel__row {
   display: flex;
   justify-content: space-between;
-  border-bottom: calc(var(--px) * 3) dashed #2a2235;
+  border-bottom: max(1px, calc(var(--px) * 3)) dashed var(--color-slate-dark);
   padding-bottom: calc(var(--px) * 10);
 }
 
@@ -84,7 +84,7 @@ export default {
 
 @media (orientation: portrait) {
   .result-panel {
-    width: calc(var(--px) * 940);
+    width: 100%;
   }
 }
 </style>

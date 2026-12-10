@@ -42,7 +42,7 @@ export default {
 .app-card--glow {
   box-shadow:
     0 0 calc(var(--px) * 22) var(--color-neon-glow),
-    inset 0 0 calc(var(--px) * 18) rgba(161, 0, 255, 0.25);
+    inset 0 0 calc(var(--px) * 18) var(--color-neon-glow);
 }
 
 .app-card__header {

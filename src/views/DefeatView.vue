@@ -1,7 +1,7 @@
 <template>
   <MenuScreen lightning="medium" boss-mood="idle">
     <ResultPanel
-      title="система заражена"
+      :title="result && result.reason === 'time' ? 'время вышло' : 'система заражена'"
       tone="danger"
       :result="result"
       @retry="retry"

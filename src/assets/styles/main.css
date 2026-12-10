@@ -13,6 +13,16 @@ html {
   background: var(--color-bg);
 }
 
+:root {
+  /* многоугольник «лесенкой»: проценты считаются от элемента, где он применён */
+  --pixel-poly: polygon(
+    0 calc(var(--pix) * 2), var(--pix) calc(var(--pix) * 2), var(--pix) var(--pix), calc(var(--pix) * 2) var(--pix), calc(var(--pix) * 2) 0,
+    calc(100% - var(--pix) * 2) 0, calc(100% - var(--pix) * 2) var(--pix), calc(100% - var(--pix)) var(--pix), calc(100% - var(--pix)) calc(var(--pix) * 2), 100% calc(var(--pix) * 2),
+    100% calc(100% - var(--pix) * 2), calc(100% - var(--pix)) calc(100% - var(--pix) * 2), calc(100% - var(--pix)) calc(100% - var(--pix)), calc(100% - var(--pix) * 2) calc(100% - var(--pix)), calc(100% - var(--pix) * 2) 100%,
+    calc(var(--pix) * 2) 100%, calc(var(--pix) * 2) calc(100% - var(--pix)), var(--pix) calc(100% - var(--pix)), var(--pix) calc(100% - var(--pix) * 2), 0 calc(100% - var(--pix) * 2)
+  );
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -25,12 +35,10 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Сцена 16:9. Все экраны рисуются внутри неё, а размеры считаются в cqw,
-   поэтому картинка масштабируется 1-в-1 с макетом на любом мониторе.
+   Сцена на весь экран. Раньше это была картинка 16:9 с чёрными полосами,
+   теперь каждый экран раскладывается сеткой и сам занимает свободное место.
    -------------------------------------------------------------------------- */
 .stage {
-  display: grid;
-  place-items: center;
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -39,19 +47,52 @@ body {
 
 .stage__screen {
   position: relative;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   container-type: size;
   background: var(--color-bg);
 }
 
-@media (orientation: portrait) {
-  .stage__screen {
-    width: 100vw;
-    height: 100dvh;
-    aspect-ratio: auto;
-  }
+/* --------------------------------------------------------------------------
+   Пиксельные рамки: углы «лесенкой» вместо скруглений.
+   .pixel-frame — рамка цвета --frame-color толщиной --frame-w,
+   внутри фон --frame-bg. Работает через два слоя clip-path.
+   -------------------------------------------------------------------------- */
+.pixel-clip {
+  clip-path: var(--pixel-poly);
+}
+
+.pixel-frame {
+  --frame-w: calc(var(--px) * 6);
+  --frame-color: var(--color-neon);
+  --frame-bg: var(--color-ink);
+  position: relative;
+  isolation: isolate;
+}
+
+.pixel-frame::before,
+.pixel-frame::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--pixel-poly);
+}
+
+.pixel-frame::before {
+  inset: 0;
+  background: var(--frame-color);
+}
+
+.pixel-frame::after {
+  inset: var(--frame-w);
+  background: var(--frame-bg);
+}
+
+/* Тонкий скроллбар в цветах вируса */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neon) transparent;
 }
 
 /* Пиксель-арт без размытия */
@@ -78,7 +119,7 @@ body {
    -------------------------------------------------------------------------- */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(calc(var(--px) * -14)); }
+  50% { transform: translateY(calc(var(--px) * -12)); }
 }
 
 @keyframes breathe {
@@ -123,7 +164,7 @@ body {
 /* Переходы между страницами (RouterView + Transition) */
 .screen-fade-enter-active,
 .screen-fade-leave-active {
-  transition: opacity 180ms steps(4, end);
+  transition: opacity 260ms steps(5, end);
 }
 
 .screen-fade-enter-from,
